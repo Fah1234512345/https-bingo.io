@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บิงโกคนแปลกหน้า - ล่าสมบัติ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Kanit', sans-serif;
+    background: linear-gradient(160deg, #1b2a4a 0%, #16213e 40%, #0f1626 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #3a2c1a;
+  }
+  .parchment-bg {
+    background: radial-gradient(circle at 20% 20%, #f4e4bc 0%, #e8d3a0 50%, #d9c088 100%);
+    border: 6px solid #6b4423;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 60px rgba(139,90,43,0.2);
+    max-width: 520px;
+    width: 100%;
+    padding: 30px 24px;
+    position: relative;
+  }
+  .parchment-bg::before {
+    content: "";
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border: 2px dashed #8b5a2b;
+    border-radius: 10px;
+    pointer-events: none;
+  }
+  .screen { display: none; text-align: center; }
+  .screen.active { display: block; }
+
+  .title-main {
+    font-size: 42px;
+    font-weight: 800;
+    color: #6b1a1a;
+    text-shadow: 2px 2px 0 #d4af37, 4px 4px 0 rgba(0,0,0,0.15);
+    line-height: 1.2;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .emoji-big { font-size: 60px; margin-bottom: 10px; display:block; filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.3)); }
+  .subtitle { font-size: 20px; font-weight: 600; color: #4a3520; margin-bottom: 20px; }
+
+  .rules-box {
+    background: rgba(255,255,255,0.5);
+    border: 3px solid #8b5a2b;
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-align: left;
+    margin-bottom: 24px;
+  }
+  .rules-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #6b1a1a;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .rules-box ol { padding-left: 22px; }
+  .rules-box li {
+    font-size: 16px;
+    font-weight: 600;
+    color: #3a2410;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .rules-warn {
+    margin-top: 10px;
+    background: #f5d7d7;
+    border: 2px solid #a31212;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #6b1212;
+    text-align: center;
+  }
+
+  .btn-adventure {
+    font-family: 'Kanit', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(180deg, #d4af37, #b8860b);
+    color: #3a2410;
+    border: 4px solid #6b4423;
+    border-radius: 14px;
+    padding: 16px 40px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #6b4423, 0 10px 20px rgba(0,0,0,0.3);
+    transition: transform 0.1s;
+  }
+  .btn-adventure:active { transform: translateY(4px); box-shadow: 0 2px 0 #6b4423, 0 4px 10px rgba(0,0,0,0.3); }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(107,68,35,0.15);
+    border: 2px solid #6b4423;
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #4a3520;
+  }
+  .top-bar span.value { color: #6b1a1a; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .cell {
+    background: linear-gradient(180deg, #fff9e8, #f0e2b8);
+    border: 3px solid #8b5a2b;
+    border-radius: 10px;
+    padding: 10px 6px;
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: transform 0.15s;
+    position: relative;
+  }
+  .cell:active { transform: scale(0.96); }
+  .cell.filled {
+    background: linear-gradient(180deg, #d9f2d9, #a8dba8);
+    border-color: #2d6b2d;
+  }
+  .cell.win-line {
+    background: linear-gradient(180deg, #fff2b8, #ffd966);
+    border-color: #d4af37;
+    box-shadow: 0 0 0 3px #d4af37, 0 4px 8px rgba(0,0,0,0.3);
+  }
+  .cell-text {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #3a2410;
+  }
+  .cell-sig {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a5c1a;
+    margin-top: 6px;
+  }
+  .cell.win-line .cell-sig { color: #6b4a00; }
+
+  .win-screen .emoji-big { font-size: 70px; animation: bounce 1s infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+  .win-title { font-size: 34px; font-weight: 800; color: #1a5c1a; text-shadow: 2px 2px 0 #d4af37; margin-bottom: 6px; }
+  .win-time { font-size: 24px; font-weight: 700; color: #3a2410; margin-bottom: 18px; }
+  .win-sub { font-size: 15px; font-weight: 600; color: #4a3520; margin-bottom: 10px; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-box {
+    background: linear-gradient(180deg, #fff9e8, #f0e2b8);
+    border: 5px solid #6b4423;
+    border-radius: 16px;
+    padding: 24px 20px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .modal-box .cond {
+    font-size: 20px;
+    font-weight: 700;
+    color: #6b1a1a;
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+  .modal-box input {
+    width: 100%;
+    font-family: 'Kanit', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 12px;
+    border: 3px solid #8b5a2b;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 16px;
+    background: #fffef8;
+    color: #3a2410;
+  }
+  .modal-box input:focus { outline: 3px solid #d4af37; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-actions button {
+    flex: 1;
+    font-family: 'Kanit', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 3px solid #6b4423;
+  }
+  .btn-confirm { background: linear-gradient(180deg,#d4af37,#b8860b); color: #3a2410; }
+  .btn-cancel { background: #e8d3a0; color: #6b4423; }
+
+  .error-msg { color: #a31212; font-size: 16px; font-weight: 600; margin-bottom: 10px; min-height: 20px; }
+
+  @media (max-width: 400px) {
+    .title-main { font-size: 32px; }
+    .cell-text { font-size: 15px; }
+    .cell { min-height: 115px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="parchment-bg">
+
+  <div id="startScreen" class="screen active">
+    <span class="emoji-big">🏴‍☠️</span>
+    <div class="title-main">บิงโกคนแปลกหน้า</div>
+    <div class="subtitle">ล่าสมบัติให้ครบ 1 แถวก่อนใคร!</div>
+
+    <div class="rules-box">
+      <div class="rules-title">📜 กติกา</div>
+      <ol>
+        <li>ผู้เล่นแต่ละคนได้ตารางบิงโกคนละ 1 ใบ (สุ่ม 9 ช่อง)</li>
+        <li>เดินหาเพื่อนร่วมงานที่ตรงกับเงื่อนไขในแต่ละช่อง แล้วขอชื่อมากรอก</li>
+        <li>ใครได้ชื่อครบ 1 แถว (แนวตั้ง แนวนอน หรือทแยงมุม) ก่อน = บิงโก!</li>
+        
+      </ol>
+      <div class="rules-warn">⚠️ ห้ามให้คนคนเดียวเซ็นมากกว่า 1 ช่อง!</div>
+    </div>
+
+    <button class="btn-adventure" onclick="startGame()">⚔️ เริ่มผจญภัย</button>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div class="top-bar">
+      <div>⏱ <span class="value" id="timer">00:00</span></div>
+      <div>💎 <span class="value" id="progress">0/9</span></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="winScreen" class="screen win-screen">
+    <span class="emoji-big">💰</span>
+    <div class="win-title">บิงโก! พบสมบัติแล้ว</div>
+    <div class="win-time">ใช้เวลา <span id="finalTime"></span></div>
+    <div class="win-sub">แถวที่พิชิตสำเร็จ ไฮไลท์สีทอง</div>
+    <div class="grid" id="finalGrid" style="margin-bottom:20px"></div>
+    <button class="btn-adventure" onclick="startGame()">🔄 เล่นใหม่</button>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="cond" id="modalCond"></div>
+    <div class="error-msg" id="modalError"></div>
+    <input type="text" id="modalInput" placeholder="พิมพ์ชื่อเพื่อนร่วมงาน" maxlength="30">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn-confirm" onclick="confirmModal()">✓ บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const pool = [
+  "เคยตกเครื่องบิน","พูดได้ตั้งแต่ 3 ภาษาขึ้นไป","ชอบกินอาหารเผ็ดมาก",
+  "เคยเรียนหรือทำงานต่างประเทศ","มีพี่น้องมากกว่า 2 คน","เล่นเครื่องดนตรีเป็น",
+  "ทำงานที่นี่มานานกว่า 5 ปี","เคยได้รางวัลพนักงานดีเด่น","ตื่นก่อน 6 โมงเช้าเป็นประจำ",
+  "เป็นคนต่างจังหวัด (ไม่ใช่กรุงเทพฯ)","เคยย้ายแผนกมาก่อนเข้าแผนกปัจจุบัน","เลี้ยงสัตว์เลี้ยงมากกว่า 1 ตัว",
+  "เคยปีนเขา/ภูเขาสูงกว่า 2,000 เมตร","เกิดเดือนเดียวกับเรา","ว่ายน้ำไม่เป็น",
+  "ทำงานที่นี่มาไม่เกิน 1 ปี","เดินทางมาทำงานด้วย BTS","เป็นลูกคนเดียว",
+  "สถานภาพ โสด","ใส่แว่นตา","เคยไปเต้นแอโรบิคที่สวนลุม",
+  "เคยลืมบัตรพนักงาน","ชอบออกกำลังกายหลังเลิกงาน","ดื่มกาแฟวันละ 1 แก้วขึ้นไป",
+  "ส่วนสูงเกิน 180 ซม","กินชาเย็นทุกวัน","เข้านอนก่อน 23.00 น."
+];
+
+let cells = [];
+let startTime, timerInterval;
+let pendingCellIndex = null;
+let winningLine = [];
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function buildGrid(){
+  const chosen = shuffle(pool).slice(0,9);
+  cells = chosen.map(text => ({ text, name: null }));
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  cells.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'cell';
+    div.id = 'cell'+i;
+    div.innerHTML = '<div class="cell-text">'+c.text+'</div><div class="cell-sig" id="sig'+i+'"></div>';
+    div.onclick = () => openModal(i);
+    grid.appendChild(div);
+  });
+}
+
+function openModal(i){
+  if(cells[i].name) return;
+  pendingCellIndex = i;
+  document.getElementById('modalCond').textContent = cells[i].text;
+  document.getElementById('modalError').textContent = '';
+  document.getElementById('modalInput').value = '';
+  document.getElementById('modalOverlay').classList.add('active');
+  setTimeout(() => document.getElementById('modalInput').focus(), 100);
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('active');
+  pendingCellIndex = null;
+}
+
+function confirmModal(){
+  const input = document.getElementById('modalInput');
+  const name = input.value.trim();
+  if(!name){
+    document.getElementById('modalError').textContent = 'กรุณาพิมพ์ชื่อ';
+    return;
+  }
+  if(cells.some(c => c.name === name)){
+    document.getElementById('modalError').textContent = 'คนนี้เซ็นไปแล้ว 1 ช่อง เลือกคนอื่นนะ';
+    return;
+  }
+  const i = pendingCellIndex;
+  cells[i].name = name;
+  document.getElementById('sig'+i).textContent = name;
+  document.getElementById('cell'+i).classList.add('filled');
+  closeModal();
+  updateProgress();
+  checkWin();
+}
+
+document.getElementById('modalInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter') confirmModal();
+});
+
+function updateProgress(){
+  const filled = cells.filter(c => c.name).length;
+  document.getElementById('progress').textContent = filled + '/9';
+}
+
+function checkWin(){
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const winLine = lines.find(line => line.every(idx => cells[idx].name));
+  if(winLine){
+    winningLine = winLine;
+    clearInterval(timerInterval);
+    const secs = Math.floor((Date.now() - startTime)/1000);
+    const m = String(Math.floor(secs/60)).padStart(2,'0');
+    const s = String(secs%60).padStart(2,'0');
+    document.getElementById('finalTime').textContent = m+':'+s+' นาที';
+    buildFinalGrid();
+    showScreen('winScreen');
+  }
+}
+
+function buildFinalGrid(){
+  const finalGrid = document.getElementById('finalGrid');
+  finalGrid.innerHTML = '';
+  cells.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'cell filled';
+    if(winningLine.includes(i)) div.classList.add('win-line');
+    div.innerHTML = '<div class="cell-text">'+c.text+'</div><div class="cell-sig">'+(c.name || '-')+'</div>';
+    finalGrid.appendChild(div);
+  });
+}
+
+function tick(){
+  const secs = Math.floor((Date.now() - startTime)/1000);
+  const m = String(Math.floor(secs/60)).padStart(2,'0');
+  const s = String(secs%60).padStart(2,'0');
+  document.getElementById('timer').textContent = m+':'+s;
+}
+
+function startGame(){
+  buildGrid();
+  showScreen('gameScreen');
+  startTime = Date.now();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(tick, 1000);
+}
+</script>
+
+</body>
+</html>
